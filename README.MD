@@ -55,12 +55,37 @@ File cấu hình [app_config.py](./config/app_config.py) chứa các thông tin 
 
 ## Đóng gói ứng dụng
 
-Sử dụng `PyInstaller` để đóng gói ứng dụng thành file thực thi:
+Repo không có sẵn `main.spec`. Sau khi cài các thư viện ở trên, chạy các lệnh
+sau từ thư mục gốc của dự án. Chạy trên Windows nếu muốn tạo file `.exe`.
+
+```sh
+python -m pip install pyinstaller
+pyi-makespec main.py
+```
+
+`pyi-makespec` chỉ tạo `main.spec`, chưa đóng gói ứng dụng. Tải và giải nén
+gói trọng số ở mục **Model Weights**, rồi đặt tệp trọng số tại
+`config/weights/vgg_transformer.pth`. Trong `main.spec`, thêm tệp cấu hình
+và trọng số vào `datas` của `Analysis(...)` để giữ đường dẫn mà ứng dụng dùng:
+
+```python
+datas=[
+    ('config/vgg_transformer.yml', 'config'),
+    ('config/weights/vgg_transformer.pth', 'config/weights'),
+],
+```
+
+Sau khi chỉnh spec, chạy:
 
 ```sh
 pyinstaller main.spec
 ```
-Phần này bạn nên tự tìm hiểu cách tạo ra file`main.spec` hoặc đơn giản nhất là sử dụng thư viện [auto-py-to-exe - PyPI](https://pypi.org/project/auto-py-to-exe/)
+
+Nếu build thành công, mở bản trong `dist/` và thử OCR một ảnh mẫu. Kiểm tra
+ứng dụng nạp được cấu hình, trọng số, tài nguyên giao diện và plugin Qt cần
+thiết. Spec mới tạo chỉ là điểm bắt đầu; xem thêm
+[tài liệu spec của PyInstaller](https://pyinstaller.org/en/stable/spec-files.html).
+
 ## Model Weights
 
 Bạn có thể tải file trọng số của mô hình tại [đây](https://github.com/ti014/OCRLabeler/releases/download/v1.0/vgg_transformer.zip).
